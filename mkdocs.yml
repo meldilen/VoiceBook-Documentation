@@ -1,0 +1,62 @@
+site_name: VoiceBook Documentation
+site_description: Technical documentation for VoiceBook - AI-powered voice diary for emotional state tracking
+site_author: Dziyana Melnikava
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - toc.integrate
+    - search.suggest
+    - search.highlight
+    - content.tabs.link
+    - content.code.annotate
+  palette:
+    primary: indigo
+    accent: deep orange
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+            - name: mermaid
+              class: mermaid
+              format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - tables
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Overview: getting-started/overview.md
+      - Quick Start: getting-started/quick-start.md
+      - Installation: getting-started/installation.md
+  - Architecture:
+      - High-Level Overview: architecture/high-level.md
+      - ML Service: architecture/ml-service.md
+      - Frontend: architecture/frontend.md
+      - Backend: architecture/backend.md
+      - Database: architecture/database.md
+  - API Reference:
+      - Authentication: api-reference/authentication.md
+      - Records: api-reference/records.md
+      - Achievements: api-reference/achievements.md
+      - Analytics: api-reference/analytics.md
+      - Users: api-reference/users.md
+  - Guides:
+      - Recording Workflow: guides/recording-workflow.md
+      - Emotion Analysis: guides/emotion-analysis.md
+      - Gamification: guides/gamification.md
+      - Deployment: guides/deployment.md

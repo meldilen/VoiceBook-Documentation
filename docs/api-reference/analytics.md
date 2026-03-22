@@ -1,0 +1,300 @@
+# Analytics API
+
+Endpoints for retrieving emotional analytics and calendar data. All endpoints require authentication.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/calendar/{year}/{month}` | Get calendar data for a specific month |
+| GET | `/calendar/day/{date}` | Get detailed stats for a specific day |
+| POST | `/calendar/generate/{date}` | Force generate daily stats for a date |
+| GET | `/records/stats` | Get recording statistics (covered in Records API) |
+| GET | `/records/timeline` | Get emotion timeline (covered in Records API) |
+
+---
+
+## Get Calendar Month
+
+Retrieves aggregated emotional data for all days in a given month. Used for the calendar heatmap visualization.
+
+```http
+GET /calendar/{year}/{month}
+```
+
+**Path Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `year` | integer | Year (e.g., 2026) |
+| `month` | integer | Month (1-12) |
+
+**Example Request:**
+
+```bash
+curl -X GET http://localhost:8000/calendar/2026/3 \
+  -H "Authorization: Bearer {access_token}"
+```
+
+**Response (200 OK):**
+
+```json
+[
+  {
+    "date": "2026-03-01",
+    "dominant_emotion": "neutral",
+    "records_count": 2,
+    "has_records": true
+  },
+  {
+    "date": "2026-03-02",
+    "dominant_emotion": null,
+    "records_count": 0,
+    "has_records": false
+  },
+  {
+    "date": "2026-03-03",
+    "dominant_emotion": "happy",
+    "records_count": 1,
+    "has_records": true
+  },
+  {
+    "date": "2026-03-22",
+    "dominant_emotion": "sad",
+    "records_count": 1,
+    "has_records": true
+  }
+]
+```
+
+**Response Fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `date` | string | ISO date format (YYYY-MM-DD) |
+| `dominant_emotion` | string | Most frequent emotion for that day, or null if no records |
+| `records_count` | integer | Number of recordings on that day |
+| `has_records` | boolean | Whether any recordings exist for the day |
+
+**Error Responses:**
+
+| Status | Description |
+|--------|-------------|
+| 400 | Invalid year or month |
+
+---
+
+## Get Calendar Day Detail
+
+Retrieves detailed statistics for a specific day, including emotion distribution and AI-generated daily summary.
+
+```http
+GET /calendar/day/{date}
+```
+
+**Path Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `date` | string | Date in YYYY-MM-DD format |
+
+**Example Request:**
+
+```bash
+curl -X GET http://localhost:8000/calendar/day/2026-03-22 \
+  -H "Authorization: Bearer {access_token}"
+```
+
+**Response (200 OK):**
+
+```json
+{
+  "id": 42,
+  "user_id": 1,
+  "date": "2026-03-22",
+  "dominant_emotion": "happy",
+  "daily_summary": "Today was a productive day. You felt satisfied after completing a project and shared your achievement with others. There was a moment of frustration mid-day, but you handled it well and returned to a positive state by evening.",
+  "emotion_distribution": {
+    "happy": 2,
+    "neutral": 1
+  },
+  "records_count": 3,
+  "total_duration": 125.5,
+  "created_at": "2026-03-22T23:59:00Z",
+  "updated_at": "2026-03-22T23:59:00Z"
+}
+```
+
+**Response Fields:**
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | integer | Daily stats record identifier |
+| `user_id` | integer | User identifier |
+| `date` | string | Date in YYYY-MM-DD format |
+| `dominant_emotion` | string | Most frequent emotion for the day |
+| `daily_summary` | string | AI-generated summary of the day's emotional journey |
+| `emotion_distribution` | object | Map of emotion to count of recordings |
+| `records_count` | integer | Total number of recordings |
+| `total_duration` | float | Total recording duration in seconds |
+| `created_at` | string | ISO timestamp of record creation |
+| `updated_at` | string | ISO timestamp of last update |
+
+**Error Responses:**
+
+| Status | Description |
+|--------|-------------|
+| 400 | Invalid date format (use YYYY-MM-DD) |
+| 404 | No records found for this date |
+
+---
+
+## Generate Daily Stats
+
+Force generates daily statistics for a specific date. This endpoint is useful for recalculating stats after data modifications.
+
+```http
+POST /calendar/generate/{date}
+```
+
+**Path Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `date` | string | Date in YYYY-MM-DD format |
+
+**Example Request:**
+
+```bash
+curl -X POST http://localhost:8000/calendar/generate/2026-03-22 \
+  -H "Authorization: Bearer {access_token}"
+```
+
+**Response (200 OK):**
+
+```json
+{
+  "message": "Daily stats generated successfully",
+  "stats": {
+    "id": 42,
+    "user_id": 1,
+    "date": "2026-03-22",
+    "dominant_emotion": "happy",
+    "daily_summary": "Today was a productive day...",
+    "emotion_distribution": {
+      "happy": 2,
+      "neutral": 1
+    },
+    "records_count": 3,
+    "total_duration": 125.5,
+    "created_at": "2026-03-22T23:59:00Z",
+    "updated_at": "2026-03-22T23:59:00Z"
+  }
+}
+```
+
+---
+
+## Daily Summary Generation
+
+Daily summaries are generated by Yandex GPT based on all recordings from that day. The system uses a specialized prompt that analyzes:
+
+- Emotional trajectory throughout the day
+- Key events mentioned in recordings
+- Coping strategies observed
+- Overall emotional tone
+
+The summary is written from a supportive, second-person perspective (addressing the user as "you").
+
+**Example Daily Summary:**
+
+> "Today you experienced a range of emotions. The morning started with a neutral tone as you focused on routine tasks. Around midday, you felt frustrated when facing a technical issue, but you showed resilience by taking a short break and returning to the problem with fresh eyes. By evening, you expressed satisfaction after resolving the issue and shared your success with a colleague. This pattern of recognizing frustration and giving yourself space to reset is a healthy coping strategy."
+
+---
+
+## Emotion Distribution
+
+The `emotion_distribution` field provides a count of recordings by emotion for a given day:
+
+```json
+{
+  "happy": 2,
+  "neutral": 1,
+  "sad": 0,
+  "angry": 0,
+  "fearful": 0,
+  "disgust": 0,
+  "surprised": 0
+}
+```
+
+Only emotions present in the day's recordings are included in the response.
+
+---
+
+## Calendar Heatmap Colors
+
+The frontend typically maps emotions to colors for the calendar heatmap:
+
+| Emotion | Color | Hex |
+|---------|-------|-----|
+| happy | Green | #4CAF50 |
+| neutral | Gray | #9E9E9E |
+| sad | Blue | #2196F3 |
+| angry | Red | #F44336 |
+| fearful | Purple | #9C27B0 |
+| disgust | Brown | #795548 |
+| surprised | Orange | #FF9800 |
+
+---
+
+## Example: Calendar Integration
+
+**JavaScript (fetch):**
+
+```javascript
+async function loadCalendar(year, month) {
+  const response = await fetch(`http://localhost:8000/calendar/${year}/${month}`, {
+    headers: { 'Authorization': `Bearer ${accessToken}` }
+  });
+  const calendarData = await response.json();
+  return calendarData;
+}
+
+async function loadDayDetail(date) {
+  const response = await fetch(`http://localhost:8000/calendar/day/${date}`, {
+    headers: { 'Authorization': `Bearer ${accessToken}` }
+  });
+  
+  if (response.status === 404) {
+    return null; // No records for this day
+  }
+  
+  return await response.json();
+}
+
+// Usage
+const marchData = await loadCalendar(2026, 3);
+const todayDetail = await loadDayDetail('2026-03-22');
+
+if (todayDetail) {
+  console.log(`Dominant emotion: ${todayDetail.dominant_emotion}`);
+  console.log(`Daily summary: ${todayDetail.daily_summary}`);
+}
+```
+
+---
+
+## Statistics Summary
+
+For overall recording statistics (total records, total duration, emotion distribution), refer to the `GET /records/stats` endpoint documented in the [Records API](records.md#get-recording-statistics).
+
+For emotion timeline data (time-series for charts), refer to the `GET /records/timeline` endpoint documented in the [Records API](records.md#get-emotion-timeline).
+
+---
+
+## Next Steps
+
+- [Achievements API](achievements.md) — user progress and rewards
+- [Users API](users.md) — profile and session management
+- [Gamification Guide](../guides/gamification.md) — detailed explanation of the achievement system
