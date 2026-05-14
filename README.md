@@ -17,7 +17,7 @@ VoiceBook documentation serves two primary audiences:
 
 The documentation structure is derived from a Customer Journey Map (CJM) approach, analyzing user needs at each stage of interaction with VoiceBook.
 
-![Customer Journey Map](assets\CJM.png)
+![Customer Journey Map](assets/CJM.png)
 
 *Figure 1: Customer Journey Map — End User and Developer journeys through VoiceBook documentation.*
 
