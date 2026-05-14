@@ -60,3 +60,7 @@ nav:
       - Emotion Analysis: guides/emotion-analysis.md
       - Gamification: guides/gamification.md
       - Deployment: guides/deployment.md
+
+  - Troubleshooting:
+      - Common Issues: troubleshooting/common-issues.md
+      - FAQ: troubleshooting/faq.md
